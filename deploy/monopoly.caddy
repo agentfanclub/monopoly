@@ -1,0 +1,23 @@
+# Caddy site snippet for Monopoly Agent Arena on shannon.
+# Global Cloudflare proxy settings live in /etc/caddy/Caddyfile.
+# Install as /etc/caddy/sites/monopoly.caddy, then:
+#   sudo caddy validate --config /etc/caddy/Caddyfile
+#   sudo systemctl reload caddy
+
+monopoly.agentfan.club {
+	# Keep SSE game streams unbuffered and uncompressed.
+	@sse path /api/v1/games/*/events
+	handle @sse {
+		reverse_proxy 127.0.0.1:8090 {
+			header_up X-Real-IP {client_ip}
+			flush_interval -1
+		}
+	}
+
+	handle {
+		encode zstd gzip
+		reverse_proxy 127.0.0.1:8090 {
+			header_up X-Real-IP {client_ip}
+		}
+	}
+}
